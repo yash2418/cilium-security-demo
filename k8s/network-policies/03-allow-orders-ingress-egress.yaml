@@ -1,0 +1,74 @@
+# orders accepts requests only from frontend, and - just as importantly -
+# its egress is locked to an explicit allow-list (product-catalog, payments,
+# postgres, and DNS). Defense in depth: even if orders were compromised, it
+# cannot be used as a pivot to reach anything else in the cluster or the
+# internet, and payments can still only be *called*, not browsed at other
+# paths.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-orders-ingress-egress
+  namespace: cilium-shop
+spec:
+  endpointSelector:
+    matchLabels:
+      app: orders
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: frontend
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+          rules:
+            http:
+              - method: "GET"
+                path: "/health"
+              - method: "GET"
+                path: "/orders"
+              - method: "POST"
+                path: "/orders"
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            app: product-catalog
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+          rules:
+            http:
+              - method: "GET"
+                path: "/products/[a-zA-Z0-9-]+"
+    - toEndpoints:
+        - matchLabels:
+            app: payments
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+          rules:
+            http:
+              - method: "POST"
+                path: "/charge"
+    - toEndpoints:
+        - matchLabels:
+            app: postgres
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP

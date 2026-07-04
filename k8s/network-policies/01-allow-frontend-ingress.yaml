@@ -1,0 +1,19 @@
+# frontend is the only service meant to be reachable from outside the
+# cluster (via the NodePort Service). Allow ingress from anywhere on
+# the app port only.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-frontend-ingress
+  namespace: cilium-shop
+spec:
+  endpointSelector:
+    matchLabels:
+      app: frontend
+  ingress:
+    - fromEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

@@ -1,0 +1,33 @@
+# product-catalog is read-only and only needs to answer GET requests from
+# frontend and orders. This is an L7 (HTTP-aware) policy: Cilium's Envoy
+# proxy is only inserted for endpoints that have http rules, and it will
+# drop a request that matches the L3/L4 allow (right pod, right port) but
+# not the L7 allow (wrong method/path) - e.g. a DELETE from a compromised
+# frontend pod is blocked even though it's "allowed" at the network level.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-product-catalog-ingress
+  namespace: cilium-shop
+spec:
+  endpointSelector:
+    matchLabels:
+      app: product-catalog
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: frontend
+        - matchLabels:
+            app: orders
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+          rules:
+            http:
+              - method: "GET"
+                path: "/health"
+              - method: "GET"
+                path: "/products"
+              - method: "GET"
+                path: "/products/[a-zA-Z0-9-]+"

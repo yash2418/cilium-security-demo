@@ -1,0 +1,20 @@
+# postgres is the most sensitive workload here (holds order data) and
+# should only ever be reachable from orders, never directly from frontend
+# or a rogue pod.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-postgres-ingress
+  namespace: cilium-shop
+spec:
+  endpointSelector:
+    matchLabels:
+      app: postgres
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: orders
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP

@@ -1,0 +1,23 @@
+# Minimal EKS cluster for the demo. No `vpc:` block is set, so eksctl
+# provisions its own managed VPC (public+private subnets across 3 AZs, NAT
+# gateway, etc.) automatically. Cilium replaces the default CNI - the
+# aws-node (aws-vpc-cni) daemonset is removed in install-cilium.sh after
+# the cluster comes up.
+#
+# Nodes are placed in the public subnets with public IPs (privateNetworking
+# is omitted/false) so a NodePort Service is directly reachable from the
+# internet without a bastion, VPN, or port-forward - simpler for a demo,
+# at the cost of the nodes themselves being internet-facing.
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: cluster1
+  region: ap-south-1
+  version: '1.34'
+iam:
+  withOIDC: true
+addonsConfig:
+  disableDefaultAddons: true
+addons:
+  - name: coredns
+  - name: vpc-cni

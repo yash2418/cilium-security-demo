@@ -1,0 +1,28 @@
+# Baseline L3/L4/L7 policy for payments, before mutual authentication is
+# layered on top. Only orders may call /charge. Apply this first to show
+# the policy working; then apply k8s/mtls/cnp-payments-require-mtls.yaml
+# (same metadata.name, so it replaces this one in place) to add the SPIFFE
+# identity requirement on top of the same L3/L4/L7 rule.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: payments-ingress
+  namespace: cilium-shop
+spec:
+  endpointSelector:
+    matchLabels:
+      app: payments
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: orders
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+          rules:
+            http:
+              - method: "GET"
+                path: "/health"
+              - method: "POST"
+                path: "/charge"

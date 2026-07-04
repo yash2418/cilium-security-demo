@@ -1,0 +1,18 @@
+# Zero-trust baseline: every pod in the namespace denies all ingress unless
+# a later policy explicitly allows it. Cilium policies are additive per
+# endpoint, so this is safe to apply before the allow-list policies below -
+# nothing will be reachable until they're applied too.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-deny
+  namespace: cilium-shop
+spec:
+  endpointSelector: {}
+
+  ingress:
+  - {}
+
+  enableDefaultDeny:
+    ingress: true
+    egress: false

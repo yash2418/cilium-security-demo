@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cilium-shop
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - product-catalog.yaml
+  - orders.yaml
+  - payments.yaml
+  - frontend.yaml
+images:
+  - name: product-catalog:v1
+    newName: 951734991809.dkr.ecr.ap-south-1.amazonaws.com/cilium-shop/product-catalog
+    newTag: v1
+  - name: orders:v1
+    newName: 951734991809.dkr.ecr.ap-south-1.amazonaws.com/cilium-shop/orders
+    newTag: v1
+  - name: payments:v1
+    newName: 951734991809.dkr.ecr.ap-south-1.amazonaws.com/cilium-shop/payments
+    newTag: v1
+  - name: frontend:v1
+    newName: 951734991809.dkr.ecr.ap-south-1.amazonaws.com/cilium-shop/frontend
+    newTag: v1

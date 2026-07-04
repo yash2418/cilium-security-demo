@@ -1,0 +1,14 @@
+cni:
+  chainingMode: aws-cni
+  exclusive: false
+enableIPv4Masquerade: false
+k8sServiceHost: 8F669A82BBCFEF73B956E99946370A09.sk1.ap-south-1.eks.amazonaws.com
+k8sServicePort: 443
+routingMode: native
+
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true
